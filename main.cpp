@@ -40,7 +40,7 @@ int main(int argc, char* args[]) {
   float px = 0.5;
   float py = 0.5;
 
-  float speed = 0.05;
+  float speed = 0.1;
 
   int mapx, mapy;
   mapx = 10;
@@ -72,13 +72,15 @@ int main(int argc, char* args[]) {
     SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
     SDL_RenderFillRect(rend, &rect);
 
+    cout << "Dir: " << dir << endl;
+
     // Raycasting time
     SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
     for (int i = 0; i < SCREEN_WIDTH; i++) {
       // find logic for col i
       //cout << "Col " << i << endl;
-      int rel_angle = fov/2 * (i - SCREEN_WIDTH/2)/(SCREEN_WIDTH/2.0);
-      int ray_angle = dir + rel_angle;
+      float rel_angle = fov/2 * (i - SCREEN_WIDTH/2)/(SCREEN_WIDTH/2.0);
+      float ray_angle = dir + rel_angle;
 
       // step delta
       auto delta = 0.01;
@@ -100,8 +102,10 @@ int main(int argc, char* args[]) {
           // ray hit
 
           float dist = sqrt(pow(sx-px, 2) + pow(sy-py, 2));
-	  float wallh = SCREEN_HEIGHT/5*dist;
-	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh, i, SCREEN_HEIGHT/2);
+          // countering fish eye effect
+          dist =  dist * sin((ray_angle-(dir-90))*PI/180);
+	  float wallh = SCREEN_HEIGHT/(10*dist);
+	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh/2, i, SCREEN_HEIGHT/2+wallh/2);
           break;
 	}
 
@@ -125,12 +129,12 @@ int main(int argc, char* args[]) {
           case SDLK_RIGHT:
 	      dir += 10; break;
           case SDLK_UP:
-	      px += speed*cos(dir*PI); 
-	      py += speed*sin(dir*PI); 
+	      px -= speed*cos(dir*PI/180); 
+	      py += speed*sin(dir*PI/180); 
 	      break;
           case SDLK_DOWN:
-	      px -= speed*cos(dir*PI); 
-	      py -= speed*sin(dir*PI); 
+	      px += speed*cos(dir*PI/180); 
+	      py -= speed*sin(dir*PI/180); 
 	      break;
         }
       }
