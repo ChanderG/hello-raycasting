@@ -28,17 +28,44 @@ int main(int argc, char* args[]) {
 
   rend = SDL_CreateRenderer(window, -1, 0);
 
-  // background - not really needed
-  //auto rect = SDL_Rect{10, 10, 400, 400};
-  //SDL_RenderFillRect(rend, &rect);
 
   SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
-  SDL_RenderDrawLine(rend, 10, 100, 10, 400);
 
-  // update screen
-  SDL_RenderPresent(rend);
+  bool done = false;
+  auto x = 10;
+  auto y1 = 100;
+  auto y2 = 400;
 
-  SDL_Delay(2000);
+  auto rect = SDL_Rect{0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+
+  while (not done) {
+    // redraw background
+    SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
+    SDL_RenderFillRect(rend, &rect);
+
+    SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
+    SDL_RenderDrawLine(rend, x, y1, x, y2);
+    // update screen
+    SDL_RenderPresent(rend);
+
+    SDL_Event e;
+    while(SDL_PollEvent(&e)) {
+      if (e.type == SDL_KEYDOWN) {
+        switch( e.key.keysym.sym ){
+          case SDLK_ESCAPE:
+              done = true; break;
+          case SDLK_LEFT:
+	      x -= 10; break;
+          case SDLK_RIGHT:
+	      x += 10; break;
+          case SDLK_UP:
+	      y2 -= 10; break;
+          case SDLK_DOWN:
+	      y1 += 10; break;
+        }
+      }
+    }
+  }
 
   SDL_DestroyWindow(window);
   SDL_Quit();
