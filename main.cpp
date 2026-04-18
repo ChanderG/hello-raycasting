@@ -1,10 +1,17 @@
 // SDL2 Hello, World!
 
 #include <SDL2/SDL.h>
+#include <iostream>
 #include <cstdio>
+#include <cmath>
+#include <numbers>
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 480
+
+using namespace std;
+
+#define PI std::numbers::pi
 
 int main(int argc, char* args[]) {
   SDL_Window* window = NULL;
@@ -27,15 +34,37 @@ int main(int argc, char* args[]) {
   }
 
   rend = SDL_CreateRenderer(window, -1, 0);
-
-
-  SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
-
   bool done = false;
-  auto x = 10;
-  auto y1 = 100;
-  auto y2 = 400;
 
+  // player location as fraction of map dimensions
+  float px = 0.5;
+  float py = 0.5;
+
+  float speed = 0.05;
+
+  int mapx, mapy;
+  mapx = 10;
+  mapy = 10;
+
+  int map[mapx][mapy] = {
+    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+  };
+
+  // start angle - in degrees
+  int dir = 90;
+  // field of view
+  int fov = 66;
+
+  // background
   auto rect = SDL_Rect{0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
 
   while (not done) {
@@ -43,9 +72,46 @@ int main(int argc, char* args[]) {
     SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
     SDL_RenderFillRect(rend, &rect);
 
+    // Raycasting time
     SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
-    SDL_RenderDrawLine(rend, x, y1, x, y2);
-    // update screen
+    for (int i = 0; i < SCREEN_WIDTH; i++) {
+      // find logic for col i
+      //cout << "Col " << i << endl;
+      int rel_angle = fov/2 * (i - SCREEN_WIDTH/2)/(SCREEN_WIDTH/2.0);
+      int ray_angle = dir + rel_angle;
+
+      // step delta
+      auto delta = 0.01;
+      // starting point of the ray
+      float sx, sy;
+      sx = px; sy = py;
+      while(true){
+	//cout << "Current: " << sx << " " << sy << endl;
+        // check if there is collison at sx, sy
+	int sxi = int(sx*mapx);
+	int syi = int(sy*mapy);
+
+	// todo: check end of map conditions and break here
+	if ((sxi >= mapx) || (syi >= mapy)) {
+          break;
+	}
+
+	if (map[sxi][syi] != 0) {
+          // ray hit
+
+          float dist = sqrt(pow(sx-px, 2) + pow(sy-py, 2));
+	  float wallh = SCREEN_HEIGHT/5*dist;
+	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh, i, SCREEN_HEIGHT/2);
+          break;
+	}
+
+	// no hit
+	// update the ray by delta
+	sx += delta*cos(ray_angle*PI/180);
+	sy += delta*sin(ray_angle*PI/180);
+      }
+    }
+
     SDL_RenderPresent(rend);
 
     SDL_Event e;
@@ -55,13 +121,17 @@ int main(int argc, char* args[]) {
           case SDLK_ESCAPE:
               done = true; break;
           case SDLK_LEFT:
-	      x -= 10; break;
+	      dir -= 10; break;
           case SDLK_RIGHT:
-	      x += 10; break;
+	      dir += 10; break;
           case SDLK_UP:
-	      y2 -= 10; break;
+	      px += speed*cos(dir*PI); 
+	      py += speed*sin(dir*PI); 
+	      break;
           case SDLK_DOWN:
-	      y1 += 10; break;
+	      px -= speed*cos(dir*PI); 
+	      py -= speed*sin(dir*PI); 
+	      break;
         }
       }
     }
