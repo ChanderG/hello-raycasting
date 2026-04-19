@@ -72,15 +72,13 @@ int main(int argc, char* args[]) {
     SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
     SDL_RenderFillRect(rend, &rect);
 
-    cout << "Dir: " << dir << endl;
-
     // Raycasting time
     SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
     for (int i = 0; i < SCREEN_WIDTH; i++) {
       // find logic for col i
       //cout << "Col " << i << endl;
       float rel_angle = fov/2 * (i - SCREEN_WIDTH/2)/(SCREEN_WIDTH/2.0);
-      float ray_angle = dir + rel_angle;
+      float ray_angle = dir - rel_angle;
 
       // step delta
       auto delta = 0.01;
@@ -112,7 +110,7 @@ int main(int argc, char* args[]) {
 	// no hit
 	// update the ray by delta
 	sx += delta*cos(ray_angle*PI/180);
-	sy += delta*sin(ray_angle*PI/180);
+	sy -= delta*sin(ray_angle*PI/180);
       }
     }
 
@@ -125,16 +123,16 @@ int main(int argc, char* args[]) {
           case SDLK_ESCAPE:
               done = true; break;
           case SDLK_LEFT:
-	      dir -= 10; break;
-          case SDLK_RIGHT:
 	      dir += 10; break;
+          case SDLK_RIGHT:
+	      dir -= 10; break;
           case SDLK_UP:
-	      px -= speed*cos(dir*PI/180); 
-	      py += speed*sin(dir*PI/180); 
-	      break;
-          case SDLK_DOWN:
 	      px += speed*cos(dir*PI/180); 
 	      py -= speed*sin(dir*PI/180); 
+	      break;
+          case SDLK_DOWN:
+	      px -= speed*cos(dir*PI/180);
+	      py += speed*sin(dir*PI/180);
 	      break;
         }
       }
