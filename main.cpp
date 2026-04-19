@@ -46,14 +46,14 @@ int main(int argc, char* args[]) {
   mapx = 10;
   mapy = 10;
 
-  int map[mapx][mapy] = {
+  int map[mapy][mapx] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 2, 0, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 2, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-    {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 2, 0, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
@@ -96,13 +96,18 @@ int main(int argc, char* args[]) {
           break;
 	}
 
-	if (map[sxi][syi] != 0) {
+	if (map[syi][sxi] != 0) {
           // ray hit
 
           float dist = sqrt(pow(sx-px, 2) + pow(sy-py, 2));
           // countering fish eye effect
           dist =  dist * sin((ray_angle-(dir-90))*PI/180);
 	  float wallh = SCREEN_HEIGHT/(10*dist);
+	  // chose color
+	  switch(map[syi][sxi]) {
+            case 1: SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1); break;
+            case 2: SDL_SetRenderDrawColor(rend, 0xff, 0x00, 0xff, 1); break;
+	  }
 	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh/2, i, SCREEN_HEIGHT/2+wallh/2);
           break;
 	}
