@@ -13,6 +13,35 @@ using namespace std;
 
 #define PI std::numbers::pi
 
+// based on the logic here: https://www.youtube.com/watch?v=bvlIYX9cgls
+// we don't deal with direct hits/parallel lines
+// that leads to some interesting artifacts...
+bool intersect(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy, float* ix, float* iy) {
+  float den = (dx - cx)*(by - ay) - (dy - cy)*(bx - ax);
+  if (den == 0) {
+    *ix = *iy = -1;
+    return false;
+  }
+
+  float num1 = (dx - cx)*(cy - ay) - (dy - cy)*(cx - ax);
+  float num2 = (bx - ax)*(cy - ay) - (by - ay)*(cx - ax);
+
+  float alpha = num1 / den;
+  float beta = num2 / den;
+
+  if ((alpha < 0) || (alpha > 1)) {
+    return false;
+  }
+  if ((beta < 0) || (beta > 1)) {
+    return false;
+  }
+
+  *ix = ax + alpha*(bx - ax);
+  *iy = ay + alpha*(by - ay);
+
+  return true;
+}
+
 int main(int argc, char* args[]) {
   SDL_Window* window = NULL;
   SDL_Surface* screenSurface = NULL;
@@ -90,6 +119,12 @@ int main(int argc, char* args[]) {
       // starting point of the ray
       float sx, sy;
       sx = px; sy = py;
+
+      float prevx, prevy; // un-init, since we don't expect the first jump to hit
+      float cx, cy, dx, dy;
+      float ix, iy;
+      bool facing_d = false;
+
       while(true){
 	//cout << "Current: " << sx << " " << sy << endl;
         // check if there is collison at sx, sy
@@ -104,20 +139,59 @@ int main(int argc, char* args[]) {
 	if (map[syi][sxi] != 0) {
           // ray hit
 
-          float dist = sqrt(pow(sx-px, 2) + pow(sy-py, 2));
+	  // now figure out exact point of hit
+	  // simple manual loop over the walls
+	  // bottom wall
+	  cx = sxi/(1.0*mapx); cy = syi/(1.0*mapy);
+	  dx = (sxi + 1)/(1.0*mapx); dy = cy;
+	  if (intersect(prevx, prevy, sx, sy, cx, cy, dx, dy, &ix, &iy)) {
+            facing_d = true;
+            goto calc;
+	  }
+
+	  // left wall
+	  dx = cx; dy = (syi + 1)/(mapy*1.0);
+	  if (intersect(prevx, prevy, sx, sy, cx, cy, dx, dy, &ix, &iy)) {
+            facing_d = false;
+            goto calc;
+	  }
+
+	  // top wall
+	  cx = sxi/(mapx*1.0); cy = (syi + 1)/(mapy*1.0);
+	  dx = (sxi+1)/(mapx*1.0); dy = cy;
+	  if (intersect(prevx, prevy, sx, sy, cx, cy, dx, dy, &ix, &iy)) {
+            facing_d = true;
+            goto calc;
+	  }
+
+	  // right wall
+	  cx = (sxi+1)/(mapx*1.0); cy = (syi + 1)/(mapy*1.0);
+	  dx = cx; dy = syi/(mapy*1.0);
+	  if (intersect(prevx, prevy, sx, sy, cx, cy, dx, dy, &ix, &iy)) {
+            facing_d = false;
+	  }
+
+calc:
+          float dist = sqrt(pow(ix-px, 2) + pow(iy-py, 2));
           // countering fish eye effect
           dist =  dist * sin((ray_angle-(dir-90))*PI/180);
 	  float wallh = SCREEN_HEIGHT/(10*dist);
+	  float c_scale = 1;
+	  if (facing_d) {
+            c_scale = 0.7;
+	  }
 	  // chose color
 	  switch(map[syi][sxi]) {
-            case 1: SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1); break;
-            case 2: SDL_SetRenderDrawColor(rend, 0xff, 0x00, 0xff, 1); break;
+            case 1: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0xff*c_scale, 0xff*c_scale, 1); break;
+            case 2: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0x00*c_scale, 0xff*c_scale, 1); break;
 	  }
 	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh/2, i, SCREEN_HEIGHT/2+wallh/2);
           break;
 	}
 
 	// no hit
+	prevx = sx;
+	prevy = sy;
 	// update the ray by delta
 	sx += delta*cos(ray_angle*PI/180);
 	sy -= delta*sin(ray_angle*PI/180);
