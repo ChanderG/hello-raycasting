@@ -6,6 +6,7 @@
 #include <cmath>
 #include <numbers>
 #include <chrono>
+#include <omp.h>
 
 #define SCREEN_WIDTH 1024
 #define SCREEN_HEIGHT 768
@@ -110,6 +111,7 @@ int main(int argc, char* args[]) {
 
     // Raycasting time
     SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
+    #pragma omp parallel for
     for (int i = 0; i < SCREEN_WIDTH; i++) {
       // find logic for col i
       //cout << "Col " << i << endl;
@@ -182,12 +184,15 @@ calc:
 	  if (facing_d) {
             c_scale = 0.7;
 	  }
-	  // chose color
-	  switch(map[syi][sxi]) {
-            case 1: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0xff*c_scale, 0xff*c_scale, 1); break;
-            case 2: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0x00*c_scale, 0xff*c_scale, 1); break;
+          #pragma omp critical
+	  {
+	    // chose color
+	    switch(map[syi][sxi]) {
+              case 1: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0xff*c_scale, 0xff*c_scale, 1); break;
+              case 2: SDL_SetRenderDrawColor(rend, 0xff*c_scale, 0x00*c_scale, 0xff*c_scale, 1); break;
+	    }
+	    SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh/2, i, SCREEN_HEIGHT/2+wallh/2);
 	  }
-	  SDL_RenderDrawLine(rend, i, SCREEN_HEIGHT/2-wallh/2, i, SCREEN_HEIGHT/2+wallh/2);
           break;
 	}
 
