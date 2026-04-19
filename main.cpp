@@ -72,9 +72,8 @@ int main(int argc, char* args[]) {
 
   float speed = 0.1;
 
-  int mapx, mapy;
-  mapx = 10;
-  mapy = 10;
+  const int mapx = 10;
+  const int mapy = 10;
 
   int map[mapy][mapx] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
