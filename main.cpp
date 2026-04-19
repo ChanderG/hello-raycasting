@@ -5,9 +5,10 @@
 #include <cstdio>
 #include <cmath>
 #include <numbers>
+#include <chrono>
 
-#define SCREEN_WIDTH 640
-#define SCREEN_HEIGHT 480
+#define SCREEN_WIDTH 1024
+#define SCREEN_HEIGHT 768
 
 using namespace std;
 
@@ -98,6 +99,8 @@ int main(int argc, char* args[]) {
   auto floorr = SDL_Rect{0, SCREEN_HEIGHT/2, SCREEN_WIDTH, SCREEN_HEIGHT/2};
 
   while (not done) {
+
+    auto start = chrono::high_resolution_clock::now();
     // redraw background
     SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
     SDL_RenderFillRect(rend, &rect);
@@ -197,6 +200,9 @@ calc:
 	sy -= delta*sin(ray_angle*PI/180);
       }
     }
+
+    auto end = chrono::high_resolution_clock::now();
+    cout << "Time: " << (end - start) / 1us << endl;
 
     SDL_RenderPresent(rend);
 
