@@ -66,11 +66,16 @@ int main(int argc, char* args[]) {
 
   // background
   auto rect = SDL_Rect{0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+  auto floorr = SDL_Rect{0, SCREEN_HEIGHT/2, SCREEN_WIDTH, SCREEN_HEIGHT/2};
 
   while (not done) {
     // redraw background
     SDL_SetRenderDrawColor(rend, 0x00, 0x00, 0x00, 1);
     SDL_RenderFillRect(rend, &rect);
+
+    // draw floor
+    SDL_SetRenderDrawColor(rend, 0x99, 0x99, 0x99, 1);
+    SDL_RenderFillRect(rend, &floorr);
 
     // Raycasting time
     SDL_SetRenderDrawColor(rend, 0xff, 0xff, 0xff, 1);
